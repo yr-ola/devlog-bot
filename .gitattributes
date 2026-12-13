@@ -1,0 +1,4 @@
+# Keep line endings right on every OS, so the shortcuts run on Mac and Windows.
+scripts/devlog text eol=lf
+*.py text eol=lf
+*.cmd text eol=crlf
