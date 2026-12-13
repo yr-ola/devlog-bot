@@ -1,3 +1,0 @@
-@echo off
-rem Windows shortcut (PowerShell / Command Prompt): scripts\devlog.cmd <command> ...
-"%~dp0..\.venv\Scripts\python.exe" "%~dp0devlog.py" %*

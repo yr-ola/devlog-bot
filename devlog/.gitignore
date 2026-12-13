@@ -1,0 +1,4 @@
+# devlog's own private files (this folder can live anywhere in a repo)
+.venv/
+.env
+__pycache__/

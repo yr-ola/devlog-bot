@@ -8,7 +8,7 @@
   devlog add ... --done M1.3        log an entry AND tick the plan item (one request)
   devlog done M1.3                  tick a plan item: "☐ M1.3 ..." -> "☑ M1.3 ..."
 
-Settings come from .env in the repo root (see .env.example).
+Settings come from .env in this folder (see .env.example). The folder can live anywhere in a repo.
 Auth: Application Default Credentials impersonating the robot account
 (set up once with `devlog login`).
 """
@@ -28,8 +28,8 @@ from google.auth.transport.requests import Request
 
 
 def load_env():
-    """Read KEY=value lines from the repo's .env (already-set env vars win)."""
-    env = Path(__file__).resolve().parent.parent / ".env"
+    """Read KEY=value lines from this folder's .env (already-set env vars win)."""
+    env = Path(__file__).resolve().parent / ".env"
     try:
         lines = env.read_text(encoding="utf-8").splitlines()
     except OSError:
@@ -102,7 +102,7 @@ def cmd_login(a):
     """One-time sign-in: your Google account, acting as the robot."""
     gcloud = shutil.which("gcloud")
     if not gcloud:
-        raise RuntimeError("gcloud not found. Install it first (see DEVLOG_SETUP.md).")
+        raise RuntimeError("gcloud not found. Install it first (see README.md in the devlog folder).")
     sys.exit(subprocess.run([gcloud, "auth", "application-default", "login",
                              f"--impersonate-service-account={ROBOT_EMAIL}"]).returncode)
 
@@ -195,7 +195,7 @@ def main():
     missing = "DEVLOG_ROBOT_EMAIL" if a.cmd == "login" and not ROBOT_EMAIL else \
               "DEVLOG_DOC_ID" if a.cmd != "login" and not DOC_ID else ""
     if missing:
-        print(f"devlog: {missing} is not set. Copy .env.example to .env and fill it in.", file=sys.stderr)
+        print(f"devlog: {missing} is not set. Copy .env.example to .env in the devlog folder and fill it in.", file=sys.stderr)
         sys.exit(1)
     try:
         {"login": cmd_login, "check": cmd_check, "read": cmd_read,

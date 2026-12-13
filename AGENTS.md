@@ -3,12 +3,12 @@
 ## Shared dev log (required)
 
 The team keeps one shared dev log in a Google Doc. It is the shared context for
-everyone: backend, frontend and ML. Read and write it only with `scripts/devlog`.
-On Windows in PowerShell or Command Prompt, use `scripts\devlog.cmd` with the
-same arguments. Git Bash uses `scripts/devlog`.
+everyone: backend, frontend and ML. Read and write it only with `devlog/devlog`.
+On Windows in PowerShell or Command Prompt, use `devlog\devlog.cmd` with the
+same arguments. Git Bash uses `devlog/devlog`.
 
 ### Before starting a task
-1. Run `scripts/devlog read`.
+1. Run `devlog/devlog read`.
 2. Check the PLAN at the top and the recent entries. If the task is not on the
    plan, conflicts with it, or someone already did it or is doing it, tell the
    user before writing any code.
@@ -17,15 +17,17 @@ same arguments. Git Bash uses `scripts/devlog`.
 Run one command:
 
 ```
-scripts/devlog add --area <backend|frontend|ml> --item "<plan item or short task name>" --agent "<Claude Code|Codex|Cursor>" "<what changed>" "<what changed>" "Next: <next step or blocker>"
+devlog/devlog add --area <backend|frontend|ml> --item "<plan item or short task name>" --agent "<Claude Code|Codex|Cursor>" "<what changed>" "<what changed>" "Next: <next step or blocker>"
 ```
 
 - If the task finished a PLAN item, add `--done <ID>` (e.g. `--done M1`) to
   the same command. It ticks that item (☐ → ☑) in the plan. Only tick an item
   that is fully finished and checked. To tick without a new entry, run
-  `scripts/devlog done <ID>`.
+  `devlog/devlog done <ID>`.
+- Set `--area` from the part of the codebase you changed, for example
+  `backend`, `frontend` or `ml`. Use the top-level folder name if it's unclear.
 - One entry per finished task, not one per edit.
-- If `scripts/devlog` fails, retry once at most. Then finish the task and tell
+- If `devlog/devlog` fails, retry once at most. Then finish the task and tell
   the user the log was not updated.
 - Never edit the Google Doc any other way.
 

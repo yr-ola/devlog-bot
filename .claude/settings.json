@@ -1,5 +1,5 @@
 {
   "permissions": {
-    "allow": ["Bash(scripts/devlog:*)", "Bash(./scripts/devlog:*)"]
+    "allow": ["Bash(devlog/devlog:*)", "Bash(./devlog/devlog:*)"]
   }
 }

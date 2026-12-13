@@ -15,6 +15,31 @@ Each call to the doc takes about 1 second. An agent makes two calls per task.
 Works on **Mac** and **Windows**. Every step below has both versions. On
 Windows, use **PowerShell**.
 
+Everything lives in this one `devlog/` folder, and it works at any level of
+a repo. This guide assumes it sits at the repo's top level. If it lives
+somewhere else, such as `tools/devlog/`, use that path wherever you see
+`devlog/` below.
+
+---
+
+## Adding devlog to a repo (once, by the admin)
+
+1. **Copy this whole `devlog/` folder** into the repo, at any level, for
+   example `devlog/` or `tools/devlog/`. Don't copy `.env` or `.venv/`: they're
+   private to each machine, and the folder's own `.gitignore` keeps them out
+   of git.
+2. **Paste the agent rules.** Copy everything in `AGENTS_SNIPPET.md` into the
+   repo's top-level `AGENTS.md`, creating it if needed. If the repo already has
+   an `AGENTS.md`, add the snippet as a new section and keep what's there.
+   If you put the folder somewhere other than `devlog/`, find and replace
+   `devlog/devlog` and `devlog\devlog.cmd` in the pasted text with your path.
+3. **Make Claude Code read the rules.** Make sure the top-level `CLAUDE.md`
+   contains the line `@AGENTS.md`. Create the file if it doesn't exist.
+4. **Optional, for Claude Code:** in `.claude/settings.json`, add
+   `"Bash(devlog/devlog:*)"` to `permissions.allow` (with your path), so it
+   doesn't ask before every log call.
+5. Commit, then have everyone follow "Teammate setup" below.
+
 ---
 
 ## Teammate setup (about 10 minutes, once per machine)
@@ -63,25 +88,25 @@ gcloud --version
 ```
 
 ### 4. Install the script and add your settings
-Run these **inside the repo folder**.
+Run these from the **repo's top folder**.
 
 **Mac:**
 ```bash
-python3 -m venv .venv && .venv/bin/pip install google-auth requests
+python3 -m venv devlog/.venv && devlog/.venv/bin/pip install -r devlog/requirements.txt
 ```
 ```bash
-cp .env.example .env
+cp devlog/.env.example devlog/.env
 ```
 
 **Windows (PowerShell):**
 ```powershell
-py -m venv .venv; .venv\Scripts\pip install google-auth requests
+py -m venv devlog\.venv; devlog\.venv\Scripts\pip install -r devlog\requirements.txt
 ```
 ```powershell
-copy .env.example .env
+copy devlog\.env.example devlog\.env
 ```
 
-Then open `.env` in any text editor and fill in the two values from step 1:
+Then open `devlog/.env` in any text editor and fill in the two values from step 1:
 ```
 DEVLOG_DOC_ID=<the doc ID>
 DEVLOG_ROBOT_EMAIL=<the robot account email>
@@ -91,12 +116,12 @@ DEVLOG_ROBOT_EMAIL=<the robot account email>
 
 **Mac:**
 ```bash
-scripts/devlog login
+devlog/devlog login
 ```
 
 **Windows (PowerShell):**
 ```powershell
-.\scripts\devlog.cmd login
+.\devlog\devlog.cmd login
 ```
 
 A browser opens. Sign in with **the same email you sent in step 1** and allow
@@ -113,12 +138,12 @@ git config --global user.name "Your Name"
 
 **Mac:**
 ```bash
-scripts/devlog check
+devlog/devlog check
 ```
 
 **Windows (PowerShell):**
 ```powershell
-.\scripts\devlog.cmd check
+.\devlog\devlog.cmd check
 ```
 
 You should see something like:
@@ -136,7 +161,7 @@ automatically, including which command to use on Windows.
 
 | Agent | Extra setup |
 |---|---|
-| **Claude Code** | None. `.claude/settings.json` already lets it run `scripts/devlog` without asking. On Windows it uses Git Bash, which runs `scripts/devlog` too. |
+| **Claude Code** | None, if the admin added the allow rule (step 4 of "Adding devlog to a repo"). Otherwise it asks before each log call. On Windows it uses Git Bash, which runs `devlog/devlog` too. |
 | **Codex** | Usually none. If the devlog command fails with a network or connection error, approve the command when Codex asks. To stop being asked, add the two lines below to Codex's config file: `~/.codex/config.toml` on Mac, `%USERPROFILE%\.codex\config.toml` on Windows. Note that this turns on network access for all Codex commands. |
 | **Cursor** | None. Allow the devlog command the first time it asks. |
 
@@ -156,11 +181,11 @@ Agents run these. You can too.
 
 | What | Mac / Git Bash | Windows (PowerShell) |
 |---|---|---|
-| Read plan + last 15 entries | `scripts/devlog read` | `.\scripts\devlog.cmd read` |
-| Add an entry | `scripts/devlog add --area backend --item "M2 Health check" "what changed" "Next: ..."` | `.\scripts\devlog.cmd add --area backend --item "M2 Health check" "what changed" "Next: ..."` |
-| Add an entry **and** tick M2 | `scripts/devlog add ... --done M2` | `.\scripts\devlog.cmd add ... --done M2` |
-| Just tick M2 | `scripts/devlog done M2` | `.\scripts\devlog.cmd done M2` |
-| Test connection and speed | `scripts/devlog check` | `.\scripts\devlog.cmd check` |
+| Read plan + last 15 entries | `devlog/devlog read` | `.\devlog\devlog.cmd read` |
+| Add an entry | `devlog/devlog add --area backend --item "M2 Health check" "what changed" "Next: ..."` | `.\devlog\devlog.cmd add --area backend --item "M2 Health check" "what changed" "Next: ..."` |
+| Add an entry **and** tick M2 | `devlog/devlog add ... --done M2` | `.\devlog\devlog.cmd add ... --done M2` |
+| Just tick M2 | `devlog/devlog done M2` | `.\devlog\devlog.cmd done M2` |
+| Test connection and speed | `devlog/devlog check` | `.\devlog\devlog.cmd check` |
 
 `read --last N` shows more or fewer entries. `add --agent "Codex"` records
 which tool did the work.
@@ -187,12 +212,12 @@ tick items. Use exactly this format, with a space after the ID:
 | `command not found: gcloud` (Mac) | Open a new terminal window. Still missing? Run `echo 'source "$(brew --prefix)/share/google-cloud-sdk/path.zsh.inc"' >> ~/.zshrc && source ~/.zshrc` |
 | `gcloud is not recognized` (Windows) | Close and reopen PowerShell. Still missing? Reinstall with the installer from the link in step 3, keeping "Add to PATH" ticked. |
 | `py is not recognized` / `python is not recognized` (Windows) | Install Python (step 2), then reopen PowerShell. |
-| `DEVLOG_DOC_ID is not set` / `DEVLOG_ROBOT_EMAIL is not set` | Your `.env` is missing or empty. Redo step 4: copy `.env.example` to `.env`, then fill in both values. |
+| `DEVLOG_DOC_ID is not set` / `DEVLOG_ROBOT_EMAIL is not set` | `devlog/.env` is missing or empty. Redo step 4: copy `devlog/.env.example` to `devlog/.env`, then fill in both values. |
 | `Permission 'iam.serviceAccounts.getAccessToken' denied` | You haven't been added yet, or you signed in with a different email from the one you sent. Access can take a couple of minutes after being granted. |
 | `Reauthentication failed` / `invalid_grant` | Your sign-in expired. Run step 5 again (`devlog login`). |
 | `403 ... does not have permission` on the doc | The doc isn't shared with the robot account as Editor. Tell your team admin. |
 | `No such file ... .venv` / `The system cannot find the path specified` | You skipped step 4, or ran it outside the repo folder. |
-| `/bin/sh^M: bad interpreter` (Git Bash) | Git changed the shortcut's line endings. In the repo folder, run `rm scripts/devlog && git checkout -- scripts/devlog` to restore it with the right endings. |
+| `/bin/sh^M: bad interpreter` (Git Bash) | Git changed the shortcut's line endings. In the repo folder, run `rm devlog/devlog && git checkout -- devlog/devlog` to restore it with the right endings. |
 | `devlog: no unticked plan item 'M2'` | It's already ticked, or the ID or format in the plan is wrong (see "Writing the plan"). |
 | The agent skipped reading or logging | Tell it: "Follow AGENTS.md." Then tell your team admin so the rules can be tightened. |
 
